@@ -1,0 +1,50 @@
+<nav class="navbar">
+    <div class="container navbar-container">
+        <a href="/" class="navbar-brand">
+            <span class="brand-icon">📝</span>
+            <span class="brand-text">BlogApp</span>
+        </a>
+
+        <button class="navbar-toggle" id="navbarToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul class="navbar-menu" id="navbarMenu">
+            <li><a href="/articles" class="nav-link">All Articles</a></li>
+
+            <% if (user) { %>
+                <li><a href="/articles/my" class="nav-link">My Articles</a></li>
+                <li><a href="/articles/create" class="nav-link">Create Article</a></li>
+                <li class="nav-user">
+                    <span class="user-badge <%= user.role === 'admin' ? 'admin' : 'user' %>">
+                        <%= user.username %>
+                            <% if (user.role==='admin' ) { %>
+                                <span class="role-tag">Admin</span>
+                                <% } %>
+                    </span>
+                </li>
+                <li><a href="/auth/logout" class="nav-link btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/login" class="nav-link btn-primary">Login</a></li>
+                    <li><a href="/auth/register" class="nav-link btn-secondary">Register</a></li>
+                    <% } %>
+        </ul>
+    </div>
+</nav>
+
+<script>
+    // Mobile navbar toggle
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggle = document.getElementById('navbarToggle');
+        const menu = document.getElementById('navbarMenu');
+
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                menu.classList.toggle('active');
+                toggle.classList.toggle('active');
+            });
+        }
+    });
+</script>

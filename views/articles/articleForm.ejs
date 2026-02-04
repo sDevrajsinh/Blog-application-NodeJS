@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= title %> | BlogApp
+    </title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <%- include('../partials/navbar') %>
+
+        <div class="container page-container">
+            <div class="page-header">
+                <h1>
+                    <%= article ? '✏️ Edit Article' : '✍️ Create Article' %>
+                </h1>
+                <p>
+                    <%= article ? 'Update your article' : 'Share your story with the world' %>
+                </p>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <%= error %>
+                </div>
+                <% } %>
+
+                    <% if (success) { %>
+                        <div class="alert alert-success">
+                            <span class="alert-icon">✅</span>
+                            <%= success %>
+                        </div>
+                        <% } %>
+
+                            <div class="form-container">
+                                <form action="<%= article ? `/articles/${article._id}/edit` : '/articles/create' %>"
+                                    method="POST" class="article-form">
+                                    <div class="form-group">
+                                        <label for="title">Article Title *</label>
+                                        <input type="text" id="title" name="title"
+                                            placeholder="Enter a compelling title..."
+                                            value="<%= article ? article.title : '' %>" required minlength="5"
+                                            maxlength="200">
+                                        <small class="form-help">A great title captures attention (5-200
+                                            characters)</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="content">Article Content *</label>
+                                        <textarea id="content" name="content" rows="15"
+                                            placeholder="Write your article content here..." required
+                                            minlength="20"><%= article ? article.content : '' %></textarea>
+                                        <small class="form-help">Minimum 20 characters required</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="tags">Tags</label>
+                                        <input type="text" id="tags" name="tags"
+                                            placeholder="technology, lifestyle, coding (comma-separated)"
+                                            value="<%= article && article.tags ? article.tags.join(', ') : '' %>">
+                                        <small class="form-help">Add tags separated by commas to help readers find your
+                                            article</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="status">Status</label>
+                                        <select id="status" name="status" class="form-select">
+                                            <option value="published" <%=article && article.status==='published'
+                                                ? 'selected' : '' %>>
+                                                Published
+                                            </option>
+                                            <option value="draft" <%=article && article.status==='draft' ? 'selected'
+                                                : '' %>>
+                                                Draft
+                                            </option>
+                                        </select>
+                                        <small class="form-help">Published articles are visible to everyone</small>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary">
+                                            <%= article ? 'Update Article' : 'Publish Article' %>
+                                        </button>
+                                        <a href="<%= article ? `/articles/${article._id}` : '/articles/my' %>"
+                                            class="btn btn-secondary">
+                                            Cancel
+                                        </a>
+                                    </div>
+                                </form>
+                            </div>
+        </div>
+
+        <script>
+            // Character counter for content
+            const contentTextarea = document.getElementById('content');
+            const contentGroup = contentTextarea.closest('.form-group');
+
+            const counter = document.createElement('small');
+            counter.className = 'char-counter';
+            contentGroup.appendChild(counter);
+
+            function updateCounter() {
+                const length = contentTextarea.value.length;
+                counter.textContent = `${length} characters`;
+                counter.style.color = length < 20 ? '#e74c3c' : '#27ae60';
+            }
+
+            contentTextarea.addEventListener('input', updateCounter);
+            updateCounter();
+        </script>
+</body>
+
+</html>

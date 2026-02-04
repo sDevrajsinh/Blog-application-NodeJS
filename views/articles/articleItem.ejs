@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= article.title %> | BlogApp
+    </title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <%- include('../partials/navbar') %>
+
+        <div class="container page-container">
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <%= error %>
+                </div>
+                <% } %>
+
+                    <% if (success) { %>
+                        <div class="alert alert-success">
+                            <span class="alert-icon">✅</span>
+                            <%= success %>
+                        </div>
+                        <% } %>
+
+                            <article class="article-detail">
+                                <header class="article-detail-header">
+                                    <h1 class="article-detail-title">
+                                        <%= article.title %>
+                                    </h1>
+
+                                    <div class="article-detail-meta">
+                                        <div class="meta-left">
+                                            <span class="author">
+                                                <span class="author-icon">👤</span>
+                                                <strong>
+                                                    <%= article.author.username %>
+                                                </strong>
+                                                <% if (article.author.role==='admin' ) { %>
+                                                    <span class="role-badge admin">Admin</span>
+                                                    <% } %>
+                                            </span>
+                                            <span class="date">
+                                                <span class="date-icon">📅</span>
+                                                <%= new Date(article.createdAt).toLocaleDateString('en-US', {
+                                                    year: 'numeric' , month: 'long' , day: 'numeric' }) %>
+                                            </span>
+                                            <span class="views">
+                                                <span class="stat-icon">👁️</span>
+                                                <%= article.views %> views
+                                            </span>
+                                        </div>
+
+                                        <% if (user && (user._id.toString()===article.author._id.toString() ||
+                                            user.role==='admin' )) { %>
+                                            <div class="meta-actions">
+                                                <a href="/articles/<%= article._id %>/edit"
+                                                    class="btn btn-sm btn-primary">Edit</a>
+                                                <form action="/articles/<%= article._id %>/delete" method="POST"
+                                                    style="display: inline;"
+                                                    onsubmit="return confirm('Are you sure you want to delete this article?');">
+                                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                            <% } %>
+                                    </div>
+
+                                    <% if (article.tags && article.tags.length> 0) { %>
+                                        <div class="article-tags">
+                                            <% article.tags.forEach(tag=> { %>
+                                                <span class="tag">#<%= tag %></span>
+                                                <% }); %>
+                                        </div>
+                                        <% } %>
+                                </header>
+
+                                <div class="article-detail-content">
+                                    <%= article.content %>
+                                </div>
+                            </article>
+
+                            <!-- Comments Section -->
+                            <section class="comments-section">
+                                <h2 class="comments-title">
+                                    💬 Comments (<%= article.comments.length %>)
+                                </h2>
+
+                                <% if (user) { %>
+                                    <div class="comment-form-container">
+                                        <h3>Leave a Comment</h3>
+                                        <form action="/articles/<%= article._id %>/comments" method="POST"
+                                            class="comment-form">
+                                            <div class="form-group">
+                                                <textarea name="content" rows="4" placeholder="Share your thoughts..."
+                                                    required minlength="1" maxlength="1000"></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Post Comment</button>
+                                        </form>
+                                    </div>
+                                    <% } else { %>
+                                        <div class="comment-login-prompt">
+                                            <p>Please <a href="/auth/login">login</a> to leave a comment.</p>
+                                        </div>
+                                        <% } %>
+
+                                            <% if (article.comments && article.comments.length> 0) { %>
+                                                <div class="comments-list">
+                                                    <% article.comments.forEach(comment=> { %>
+                                                        <div class="comment">
+                                                            <div class="comment-header">
+                                                                <span class="comment-author">
+                                                                    <span class="author-icon">👤</span>
+                                                                    <strong>
+                                                                        <%= comment.author.username %>
+                                                                    </strong>
+                                                                </span>
+                                                                <span class="comment-date">
+                                                                    <%= new
+                                                                        Date(comment.createdAt).toLocaleDateString('en-US',
+                                                                        { year: 'numeric' , month: 'short' ,
+                                                                        day: 'numeric' , hour: '2-digit' ,
+                                                                        minute: '2-digit' }) %>
+                                                                </span>
+                                                            </div>
+
+                                                            <div class="comment-content">
+                                                                <%= comment.content %>
+                                                            </div>
+
+                                                            <% if (user &&
+                                                                (user._id.toString()===comment.author._id.toString() ||
+                                                                user.role==='admin' )) { %>
+                                                                <div class="comment-actions">
+                                                                    <form action="/comments/<%= comment._id %>/delete"
+                                                                        method="POST" style="display: inline;"
+                                                                        onsubmit="return confirm('Are you sure you want to delete this comment?');">
+                                                                        <button type="submit"
+                                                                            class="btn btn-sm btn-danger">Delete</button>
+                                                                    </form>
+                                                                </div>
+                                                                <% } %>
+                                                        </div>
+                                                        <% }); %>
+                                                </div>
+                                                <% } else { %>
+                                                    <div class="empty-comments">
+                                                        <p>No comments yet. Be the first to comment!</p>
+                                                    </div>
+                                                    <% } %>
+                            </section>
+        </div>
+</body>
+
+</html>
